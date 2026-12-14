@@ -94,7 +94,8 @@ cdef get_messages_from_sei(lib.sei_t* sei, double timestamp):
                 for i in range(cea708.user_data.cc_count):
                     msg_output[3*i] = (cea708.user_data.cc_data[i].marker_bits << 3) | (cea708.user_data.cc_data[i].cc_valid << 2) | cea708.user_data.cc_data[i].cc_type
                     msg_output[3*i+1] = cea708.user_data.cc_data[i].cc_data >> 8
-                    msg_output[3*i+2] = cea708.user_data.cc_data[i].cc_data >> 0
+                    # Low byte of the 16-bit cc_data: numpy 2 raises on out-of-range uint8 assignment.
+                    msg_output[3*i+2] = cea708.user_data.cc_data[i].cc_data & 0xFF
                 output.append(msg_output)
                 lib.cea708_dump(&cea708)
 
